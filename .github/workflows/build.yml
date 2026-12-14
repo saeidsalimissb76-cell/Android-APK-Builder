@@ -3,10 +3,13 @@ name: Build NotchX APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main, master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,16 +23,37 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Extract ZIP
+      - name: Find and extract ZIP
         run: |
+          ZIP_FILE=$(find . -type f -iname '*.zip' \
+            -not -path './.git/*' | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found in repository"
+            find . -maxdepth 3 -type f
+            exit 1
+          fi
+
+          echo "Found: $ZIP_FILE"
           mkdir -p extracted
-          unzip -q NotchX-source.zip -d extracted
-          find extracted -name gradlew -type f
+          unzip -q "$ZIP_FILE" -d extracted
+
+      - name: Find Android project
+        run: |
+          GRADLE_FILE=$(find extracted -type f -name gradlew | head -n 1)
+
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "ERROR: gradlew not found"
+            find extracted -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          chmod +x "$GRADLE_FILE"
 
       - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find extracted -name gradlew -type f | head -n 1)")
-          chmod +x "$PROJECT_DIR/gradlew"
           cd "$PROJECT_DIR"
           ./gradlew --no-daemon assembleDebug
 
@@ -38,3 +62,4 @@ jobs:
         with:
           name: NotchX-APK
           path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
