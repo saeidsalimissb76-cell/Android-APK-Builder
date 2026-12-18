@@ -1,17 +1,20 @@
 package ir.peyk.sms;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
-/** Preferences screen styled with the same palette and helpers as the rest of Peyk. */
+/** Preferences for features currently implemented by Peyk, plus Android-owned controls. */
 public class SettingsActivity extends BaseActivity {
     private SharedPreferences prefs;
     private LinearLayout items;
@@ -26,7 +29,8 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
-        TextView back = Ui.button(this, "fa".equals(Ui.lang(this)) ? "→" : "←", Ui.bg(this), Ui.ink(this), v -> finish());
+        boolean rtl = "fa".equals(Ui.lang(this));
+        TextView back = Ui.button(this, rtl ? "→" : "←", Ui.bg(this), Ui.ink(this), v -> finish());
         header.addView(back);
         TextView title = Ui.text(this, getString(R.string.settings), 25, Ui.ink(this));
         title.setGravity(Gravity.CENTER_VERTICAL);
@@ -46,25 +50,34 @@ public class SettingsActivity extends BaseActivity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         section(R.string.section_appearance);
-        addChoice(R.string.language, R.string.language_summary, () -> chooseLanguage());
-        addToggle("dark", R.string.theme, R.string.theme_summary, false, true);
-        addChoice(R.string.font_size, R.string.font_size_summary, () -> chooseFontSize());
+        addChoice(R.string.language, R.string.language_summary, this::chooseLanguage);
+        addChoice(R.string.theme, R.string.theme_summary, this::chooseTheme);
+        addChoice(R.string.font_size, R.string.font_size_summary, this::chooseFontSize);
 
         section(R.string.section_notifications);
-        addToggle("notifications", R.string.notifications, R.string.notifications_summary, true, false);
-        addToggle("notification_preview", R.string.message_preview, R.string.message_preview_summary, true, false);
-        addToggle("vibration", R.string.vibration, R.string.vibration_summary, true, false);
+        addToggle("notifications", R.string.notifications, R.string.notifications_summary, true);
+        addToggle("notification_preview", R.string.message_preview, R.string.message_preview_summary, true);
+        addToggle("notification_sound", R.string.notification_sound, R.string.notification_sound_summary, true);
+        addToggle("vibration", R.string.vibration, R.string.vibration_summary, true);
+        addAction(R.string.notification_system_settings, R.string.notification_system_settings_summary,
+                this::openNotificationSettings);
 
         section(R.string.section_messaging);
-        addToggle("delivery_reports", R.string.delivery_reports, R.string.delivery_reports_summary, false, false);
-        addToggle("send_on_enter", R.string.send_on_enter, R.string.send_on_enter_summary, false, false);
-        TextView note = Ui.text(this, getString(R.string.sms_settings_note), 14, Ui.muted(this));
-        note.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
-        note.setBackground(Ui.round(this, Ui.card(this), 16));
-        LinearLayout.LayoutParams noteParams = new LinearLayout.LayoutParams(-1, -2);
-        noteParams.topMargin = Ui.dp(this, 10);
-        items.addView(note, noteParams);
+        addToggle("send_on_enter", R.string.send_on_enter, R.string.send_on_enter_summary, false);
+        addToggle("delivery_reports", R.string.delivery_reports, R.string.delivery_reports_summary, false);
+        addAction(R.string.default_sms_app, R.string.default_sms_app_summary, this::openDefaultSmsSettings);
 
+        section(R.string.section_device);
+        addAction(R.string.app_permissions, R.string.app_permissions_summary, this::openAppSettings);
+
+        section(R.string.section_about);
+        TextView note = Ui.text(this, getString(R.string.sms_settings_note), 14, Ui.muted(this));
+        note.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        note.setBackground(Ui.round(this, Ui.card(this), 16));
+        items.addView(note, new LinearLayout.LayoutParams(-1, -2));
+        TextView advanced = Ui.text(this, getString(R.string.advanced_features_note), 13, Ui.muted(this));
+        advanced.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        items.addView(advanced, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
     }
 
@@ -86,7 +99,7 @@ public class SettingsActivity extends BaseActivity {
         return row;
     }
 
-    private LinearLayout description(LinearLayout row, int titleRes, int summaryRes) {
+    private void description(LinearLayout row, int titleRes, int summaryRes) {
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);
         text.addView(Ui.text(this, getString(titleRes), 17, Ui.ink(this)));
@@ -94,19 +107,17 @@ public class SettingsActivity extends BaseActivity {
         summary.setPadding(0, Ui.dp(this, 3), 0, 0);
         text.addView(summary);
         row.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
-        return text;
     }
 
-    private void addToggle(String key, int titleRes, int summaryRes, boolean defaultValue, boolean reload) {
+    private void addToggle(String key, int titleRes, int summaryRes, boolean defaultValue) {
         LinearLayout row = cardRow();
         description(row, titleRes, summaryRes);
         Switch toggle = new Switch(this);
         toggle.setChecked(prefs.getBoolean(key, defaultValue));
-        toggle.setOnCheckedChangeListener((CompoundButton button, boolean checked) -> {
-            prefs.edit().putBoolean(key, checked).apply();
-            if ("dark".equals(key)) recreate();
-        });
+        toggle.setOnCheckedChangeListener((CompoundButton button, boolean checked) ->
+                prefs.edit().putBoolean(key, checked).apply());
         row.addView(toggle);
+        row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
     }
 
     private void addChoice(int titleRes, int summaryRes, Runnable action) {
@@ -118,11 +129,33 @@ public class SettingsActivity extends BaseActivity {
         row.setOnClickListener(v -> action.run());
     }
 
+    private void addAction(int titleRes, int summaryRes, Runnable action) {
+        LinearLayout row = cardRow();
+        description(row, titleRes, summaryRes);
+        TextView arrow = Ui.text(this, "›", 28, Ui.muted(this));
+        arrow.setGravity(Gravity.CENTER);
+        row.addView(arrow, Ui.dp(this, 32), Ui.dp(this, 42));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> action.run());
+    }
+
     private void chooseLanguage() {
         String[] options = {getString(R.string.persian), getString(R.string.english)};
         int selected = "en".equals(Ui.lang(this)) ? 1 : 0;
         new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(options, selected, (dialog, which) -> {
             prefs.edit().putString("lang", which == 0 ? "fa" : "en").apply();
+            dialog.dismiss();
+            recreate();
+        }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void chooseTheme() {
+        String mode = prefs.getString("theme_mode", prefs.getBoolean("dark", false) ? "dark" : "system");
+        String[] options = {getString(R.string.theme_system), getString(R.string.light), getString(R.string.dark)};
+        int selected = "light".equals(mode) ? 1 : "dark".equals(mode) ? 2 : 0;
+        new AlertDialog.Builder(this).setTitle(R.string.theme).setSingleChoiceItems(options, selected, (dialog, which) -> {
+            prefs.edit().putString("theme_mode", which == 1 ? "light" : which == 2 ? "dark" : "system").apply();
             dialog.dismiss();
             recreate();
         }).setNegativeButton(R.string.cancel, null).show();
@@ -138,5 +171,31 @@ public class SettingsActivity extends BaseActivity {
             dialog.dismiss();
             recreate();
         }).setNegativeButton(R.string.cancel, null).show();
+    }
+
+    private void openNotificationSettings() {
+        startSystemSettings(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+    }
+
+    private void openDefaultSmsSettings() {
+        if (!isDefault(this)) {
+            askDefault();
+            return;
+        }
+        startSystemSettings(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+    }
+
+    private void openAppSettings() {
+        startSystemSettings(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName())));
+    }
+
+    private void startSystemSettings(Intent intent) {
+        try {
+            startActivity(intent);
+        } catch (RuntimeException e) {
+            Toast.makeText(this, R.string.system_settings_unavailable, Toast.LENGTH_SHORT).show();
+        }
     }
 }

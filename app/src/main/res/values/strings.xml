@@ -34,7 +34,7 @@
     <string name="section_notifications">Notifications</string>
     <string name="section_messaging">Messaging</string>
     <string name="language_summary">Choose the app language</string>
-    <string name="theme_summary">Use a dark palette</string>
+    <string name="theme_summary">Choose light, dark, or follow your phone setting</string>
     <string name="font_size">Message text size</string>
     <string name="font_size_summary">Adjust reading comfort</string>
     <string name="notifications">New message notifications</string>
@@ -44,9 +44,9 @@
     <string name="vibration">Vibration</string>
     <string name="vibration_summary">Vibrate for incoming messages</string>
     <string name="delivery_reports">Delivery reports</string>
-    <string name="delivery_reports_summary">Not connected in this build; carrier support also varies</string>
+    <string name="delivery_reports_summary">Ask the mobile network for SMS delivery status; support varies by carrier</string>
     <string name="send_on_enter">Send with Enter</string>
-    <string name="send_on_enter_summary">Preference saved; keyboard shortcut is not connected yet</string>
+    <string name="send_on_enter_summary">Use the keyboard send action instead of inserting a new line</string>
     <string name="sms_settings_note">SMS and image MMS sending require Peyk to be the default SMS app and carrier MMS support. MMS receiving is not implemented.</string>
     <string name="new_message_notification">New message</string>
     <string name="persian">فارسی</string>
@@ -68,4 +68,17 @@
     <string name="mms_confirm_title">Confirm image MMS</string>
     <string name="mms_confirm_message">Send the selected image to %1$s as an MMS? Your carrier may charge you.</string>
     <string name="send_mms">Send MMS</string>
+    <string name="theme_system">Follow device</string>
+    <string name="notification_sound">Notification sound</string>
+    <string name="notification_sound_summary">Play the default notification tone for new messages</string>
+    <string name="notification_system_settings">More notification controls</string>
+    <string name="notification_system_settings_summary">Open Android notification settings for Peyk</string>
+    <string name="default_sms_app">Default SMS app</string>
+    <string name="default_sms_app_summary">Choose which app handles SMS on this phone</string>
+    <string name="section_device">Phone settings</string>
+    <string name="app_permissions">App permissions</string>
+    <string name="app_permissions_summary">Review SMS, contacts, and notification access in Android</string>
+    <string name="section_about">About messaging support</string>
+    <string name="advanced_features_note">Group MMS, MMS receiving and history, RCS features (read receipts and typing indicators), spam protection, and scheduled MMS are not available in this build. Manage carrier-dependent options such as SIM and MMS access points in Android settings.</string>
+    <string name="system_settings_unavailable">Android settings could not be opened</string>
 </resources>

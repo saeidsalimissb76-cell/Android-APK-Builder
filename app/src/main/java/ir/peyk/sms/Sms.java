@@ -34,12 +34,20 @@ final class Sms {
             }
             ArrayList<String> parts = sm.divideMessage(body);
             ArrayList<PendingIntent> sent = new ArrayList<>();
+            ArrayList<PendingIntent> delivered = new ArrayList<>();
+            boolean requestDeliveryReport = Ui.prefs(c).getBoolean("delivery_reports", false);
             for (int i = 0; i < parts.size(); i++) {
                 Intent in = new Intent(c, SentReceiver.class).setData(uri).putExtra("last", i == parts.size() - 1);
                 sent.add(PendingIntent.getBroadcast(c, i, in,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                if (requestDeliveryReport) {
+                    Intent report = new Intent(c, DeliveryReceiver.class).setData(uri).putExtra("part", i);
+                    delivered.add(PendingIntent.getBroadcast(c, 10000 + i, report,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                }
             }
-            sm.sendMultipartTextMessage(address, null, parts, sent, null);
+            sm.sendMultipartTextMessage(address, null, parts, sent,
+                    requestDeliveryReport ? delivered : null);
         } catch (RuntimeException e) {
             if (uri != null) setType(c, uri, Telephony.Sms.MESSAGE_TYPE_FAILED, null);
         }

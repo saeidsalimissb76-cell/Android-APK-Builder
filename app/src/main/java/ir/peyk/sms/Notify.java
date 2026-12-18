@@ -7,6 +7,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 
 final class Notify {
     static void show(Context base, String title, String text, String address) {
@@ -16,12 +18,15 @@ final class Notify {
         if (!prefs.getBoolean("notification_preview", true)) text = c.getString(R.string.new_message);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         boolean vibrate = prefs.getBoolean("vibration", true);
-        String channelId = vibrate ? "sms_vibrate" : "sms_silent";
+        boolean sound = prefs.getBoolean("notification_sound", true);
+        String channelId = "sms_v" + (vibrate ? "1" : "0") + "_s" + (sound ? "1" : "0");
         if (nm.getNotificationChannel(channelId) == null) {
             NotificationChannel channel = new NotificationChannel(channelId, c.getString(R.string.app_name),
                     NotificationManager.IMPORTANCE_HIGH);
             channel.enableVibration(vibrate);
             if (vibrate) channel.setVibrationPattern(new long[]{0, 180, 100, 180});
+            channel.setSound(sound ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : null,
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
             nm.createNotificationChannel(channel);
         }
         Intent open = address == null ? new Intent(c, MainActivity.class)

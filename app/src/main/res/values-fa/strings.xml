@@ -34,7 +34,7 @@
     <string name="section_notifications">اعلان‌ها</string>
     <string name="section_messaging">پیامک و گفتگو</string>
     <string name="language_summary">زبان برنامه را انتخاب کنید</string>
-    <string name="theme_summary">استفاده از رنگ‌های تیره</string>
+    <string name="theme_summary">روشن، تیره یا هماهنگ با تنظیم گوشی</string>
     <string name="font_size">اندازهٔ نوشتهٔ پیام</string>
     <string name="font_size_summary">اندازهٔ متن را برای خوانایی تنظیم کنید</string>
     <string name="notifications">اعلان پیام جدید</string>
@@ -44,9 +44,9 @@
     <string name="vibration">لرزش</string>
     <string name="vibration_summary">برای پیام تازه لرزش فعال باشد</string>
     <string name="delivery_reports">گزارش تحویل</string>
-    <string name="delivery_reports_summary">در این نسخه وصل نشده؛ پشتیبانی اپراتور هم لازم است</string>
+    <string name="delivery_reports_summary">درخواست وضعیت تحویل از شبکه؛ پشتیبانی اپراتور متفاوت است</string>
     <string name="send_on_enter">ارسال با کلید Enter</string>
-    <string name="send_on_enter_summary">تنظیم ذخیره می‌شود؛ میان‌بر صفحه‌کلید هنوز وصل نیست</string>
+    <string name="send_on_enter_summary">کلید ارسال صفحه‌کلید پیام را بفرستد، نه اینکه خط تازه بسازد</string>
     <string name="sms_settings_note">ارسال SMS و MMS تصویری به پیش‌فرض بودن پیک و پشتیبانی MMS اپراتور نیاز دارد. دریافت MMS هنوز پیاده‌سازی نشده است.</string>
     <string name="new_message_notification">پیام جدید</string>
     <string name="persian">فارسی</string>
@@ -68,4 +68,17 @@
     <string name="mms_confirm_title">تأیید ارسال MMS تصویری</string>
     <string name="mms_confirm_message">تصویر انتخاب‌شده به‌صورت MMS برای %1$s فرستاده شود؟ ممکن است اپراتور هزینه دریافت کند.</string>
     <string name="send_mms">ارسال MMS</string>
+    <string name="theme_system">هماهنگ با گوشی</string>
+    <string name="notification_sound">صدای اعلان</string>
+    <string name="notification_sound_summary">برای پیام تازه صدای پیش‌فرض اعلان پخش شود</string>
+    <string name="notification_system_settings">تنظیمات بیشتر اعلان</string>
+    <string name="notification_system_settings_summary">بازکردن تنظیمات اعلان پیک در اندروید</string>
+    <string name="default_sms_app">برنامهٔ پیش‌فرض پیامک</string>
+    <string name="default_sms_app_summary">انتخاب برنامه‌ای که پیامک‌های گوشی را مدیریت می‌کند</string>
+    <string name="section_device">تنظیمات گوشی</string>
+    <string name="app_permissions">مجوزهای برنامه</string>
+    <string name="app_permissions_summary">بررسی دسترسی پیامک، مخاطبان و اعلان در اندروید</string>
+    <string name="section_about">دربارهٔ پشتیبانی پیام‌رسانی</string>
+    <string name="advanced_features_note">MMS گروهی، دریافت و تاریخچهٔ MMS، قابلیت‌های RCS (گزارش خواندن و نشانگر تایپ)، محافظت از هرزنامه و MMS زمان‌دار در این نسخه موجود نیست. گزینه‌های وابسته به اپراتور مانند سیم‌کارت و APN را در تنظیمات اندروید مدیریت کنید.</string>
+    <string name="system_settings_unavailable">بازکردن تنظیمات اندروید ممکن نشد</string>
 </resources>

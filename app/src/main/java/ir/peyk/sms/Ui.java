@@ -12,7 +12,14 @@ import java.util.Locale;
 /** Language, theme, fonts and small view helpers. */
 final class Ui {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("ui", Context.MODE_PRIVATE); }
-    static boolean dark(Context c) { return prefs(c).getBoolean("dark", false); }
+    static boolean dark(Context c) {
+        String mode = prefs(c).getString("theme_mode", null);
+        if ("dark".equals(mode)) return true;
+        if ("light".equals(mode)) return false;
+        if (mode == null && prefs(c).getBoolean("dark", false)) return true;
+        int mask = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mask == Configuration.UI_MODE_NIGHT_YES;
+    }
     static String lang(Context c) { return prefs(c).getString("lang", "fa"); }
 
     static Context wrap(Context base) {

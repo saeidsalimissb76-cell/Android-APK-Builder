@@ -23,7 +23,9 @@ import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.text.format.DateUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -101,6 +103,20 @@ public class ChatActivity extends BaseActivity {
         input.setHintTextColor(Ui.muted(this));
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setMaxLines(5);
+        if (Ui.prefs(this).getBoolean("send_on_enter", false)) {
+            input.setImeOptions(EditorInfo.IME_ACTION_SEND);
+            input.setOnEditorActionListener((view, actionId, event) -> {
+                boolean softSend = actionId == EditorInfo.IME_ACTION_SEND;
+                boolean hardwareSend = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && event.getAction() == KeyEvent.ACTION_DOWN
+                        && (event.getMetaState() & KeyEvent.META_SHIFT_ON) == 0;
+                if (softSend || hardwareSend) {
+                    send();
+                    return true;
+                }
+                return false;
+            });
+        }
         input.setMinHeight(Ui.dp(this, 48));
         input.setBackground(Ui.round(this, Ui.card(this), 24));
         input.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
