@@ -123,7 +123,7 @@ public class SettingsActivity extends BaseActivity {
     private void addChoice(int titleRes, int summaryRes, Runnable action) {
         LinearLayout row = cardRow();
         description(row, titleRes, summaryRes);
-        TextView arrow = Ui.text(this, "‹", 28, Ui.muted(this));
+        TextView arrow = Ui.text(this, "fa".equals(Ui.lang(this)) ? "›" : "‹", 28, Ui.muted(this));
         arrow.setGravity(Gravity.CENTER);
         row.addView(arrow, Ui.dp(this, 32), Ui.dp(this, 42));
         row.setOnClickListener(v -> action.run());
@@ -132,7 +132,7 @@ public class SettingsActivity extends BaseActivity {
     private void addAction(int titleRes, int summaryRes, Runnable action) {
         LinearLayout row = cardRow();
         description(row, titleRes, summaryRes);
-        TextView arrow = Ui.text(this, "›", 28, Ui.muted(this));
+        TextView arrow = Ui.text(this, "fa".equals(Ui.lang(this)) ? "‹" : "›", 28, Ui.muted(this));
         arrow.setGravity(Gravity.CENTER);
         row.addView(arrow, Ui.dp(this, 32), Ui.dp(this, 42));
         row.setClickable(true);
@@ -143,34 +143,40 @@ public class SettingsActivity extends BaseActivity {
     private void chooseLanguage() {
         String[] options = {getString(R.string.persian), getString(R.string.english)};
         int selected = "en".equals(Ui.lang(this)) ? 1 : 0;
-        new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(options, selected, (dialog, which) -> {
             prefs.edit().putString("lang", which == 0 ? "fa" : "en").apply();
             dialog.dismiss();
             recreate();
-        }).setNegativeButton(R.string.cancel, null).show();
+        }).setNegativeButton(R.string.cancel, null).create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void chooseTheme() {
         String mode = prefs.getString("theme_mode", prefs.getBoolean("dark", false) ? "dark" : "system");
         String[] options = {getString(R.string.theme_system), getString(R.string.light), getString(R.string.dark)};
         int selected = "light".equals(mode) ? 1 : "dark".equals(mode) ? 2 : 0;
-        new AlertDialog.Builder(this).setTitle(R.string.theme).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.theme).setSingleChoiceItems(options, selected, (dialog, which) -> {
             prefs.edit().putString("theme_mode", which == 1 ? "light" : which == 2 ? "dark" : "system").apply();
             dialog.dismiss();
             recreate();
-        }).setNegativeButton(R.string.cancel, null).show();
+        }).setNegativeButton(R.string.cancel, null).create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void chooseFontSize() {
         String[] options = {getString(R.string.small), getString(R.string.medium), getString(R.string.large)};
         float current = prefs.getFloat("font_scale", 1.0f);
         int selected = current < 0.96f ? 0 : current > 1.04f ? 2 : 1;
-        new AlertDialog.Builder(this).setTitle(R.string.font_size).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.font_size).setSingleChoiceItems(options, selected, (dialog, which) -> {
             float scale = which == 0 ? 0.9f : which == 2 ? 1.15f : 1.0f;
             prefs.edit().putFloat("font_scale", scale).apply();
             dialog.dismiss();
             recreate();
-        }).setNegativeButton(R.string.cancel, null).show();
+        }).setNegativeButton(R.string.cancel, null).create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void openNotificationSettings() {

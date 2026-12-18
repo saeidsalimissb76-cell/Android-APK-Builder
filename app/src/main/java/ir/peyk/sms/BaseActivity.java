@@ -1,6 +1,8 @@
 package ir.peyk.sms;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.res.ColorStateList;
 import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
@@ -32,6 +34,20 @@ public class BaseActivity extends Activity {
         } else {
             startActivity(new Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
                     .putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, getPackageName()));
+        }
+    }
+
+    void styleDialog(AlertDialog dialog) {
+        if (dialog == null || dialog.getWindow() == null) return;
+        dialog.getWindow().setBackgroundDrawable(Ui.round(this, Ui.card(this), 18));
+        int color = Ui.gold(this);
+        for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE,
+                AlertDialog.BUTTON_NEUTRAL}) {
+            android.widget.Button button = dialog.getButton(which);
+            if (button != null) {
+                button.setTextColor(color);
+                button.setBackgroundTintList(ColorStateList.valueOf(Ui.card(this)));
+            }
         }
     }
 }

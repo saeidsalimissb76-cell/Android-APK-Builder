@@ -27,6 +27,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -176,6 +177,7 @@ public class ChatActivity extends BaseActivity {
                 if (c != null && c.getCount() > MAX_SHOWN) c.moveToPosition(c.getCount() - MAX_SHOWN - 1);
                 while (c != null && c.moveToNext()) add(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3));
             }
+            renderMms();
             markRead();
         }
         for (Scheduler.Item item : Scheduler.list(this, address)) addScheduled(item);
@@ -188,6 +190,54 @@ public class ChatActivity extends BaseActivity {
         v.put(Telephony.Sms.READ, 1);
         getContentResolver().update(Telephony.Sms.CONTENT_URI, v, "thread_id=? AND read=0",
                 new String[]{String.valueOf(threadId)});
+    }
+
+    private void renderMms() {
+        String[] columns = {Telephony.Mms._ID, Telephony.Mms.DATE, Telephony.Mms.MESSAGE_BOX};
+        try (Cursor c = getContentResolver().query(Telephony.Mms.CONTENT_URI, columns, "thread_id=?",
+                new String[]{String.valueOf(threadId)}, "date ASC")) {
+            if (c == null) return;
+            while (c.moveToNext()) {
+                long id = c.getLong(0);
+                long date = c.getLong(1) * 1000L;
+                int box = c.getInt(2);
+                boolean out = box == Telephony.Mms.MESSAGE_BOX_SENT || box == Telephony.Mms.MESSAGE_BOX_OUTBOX;
+                Uri parts = Uri.parse("content://mms/" + id + "/part");
+                try (Cursor p = getContentResolver().query(parts,
+                        new String[]{Telephony.Mms.Part._ID, Telephony.Mms.Part.CONTENT_TYPE,
+                                Telephony.Mms.Part.TEXT, Telephony.Mms.Part._DATA}, null, null, null)) {
+                    if (p == null) continue;
+                    while (p.moveToNext()) {
+                        String type = p.getString(1);
+                        if (type == null) continue;
+                        if (type.startsWith("text/")) {
+                            String text = p.getString(2);
+                            if (text != null && !text.isEmpty())
+                                bubble(text, out, out ? Ui.accent(this) : Ui.card(this), out ? Ui.onAccent(this) : Ui.ink(this));
+                        } else if (type.startsWith("image/")) {
+                            Uri imageUri = Uri.parse("content://mms/part/" + p.getLong(0));
+                            try (InputStream stream = getContentResolver().openInputStream(imageUri)) {
+                                Bitmap image = BitmapFactory.decodeStream(stream);
+                                if (image != null) {
+                                    ImageView view = new ImageView(this);
+                                    view.setImageBitmap(image);
+                                    view.setAdjustViewBounds(true);
+                                    view.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.72f));
+                                    view.setMaxHeight(Ui.dp(this, 280));
+                                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                                    lp.gravity = out ? Gravity.END : Gravity.START;
+                                    lp.topMargin = Ui.dp(this, 8);
+                                    messages.addView(view, lp);
+                                }
+                            } catch (IOException | RuntimeException ignored) { }
+                        }
+                    }
+                } catch (RuntimeException ignored) { }
+                caption(DateUtils.getRelativeTimeSpanString(date).toString(), out);
+            }
+        } catch (RuntimeException ignored) {
+            // Some OEM SMS providers restrict MMS part queries; retain the SMS conversation.
+        }
     }
 
     private TextView bubble(String body, boolean out, int bg, int fg) {
@@ -228,7 +278,7 @@ public class ChatActivity extends BaseActivity {
         } else if (type == Telephony.Sms.MESSAGE_TYPE_OUTBOX) {
             caption(getString(R.string.sending), true);
         } else if (out) {
-            caption(time, true);
+            caption(getString(R.string.sent) + " · " + time, true);
         } else {
             TextView listen = caption(time + "   " + getString(R.string.listen), false);
             listen.setMinHeight(Ui.dp(this, 40));
@@ -249,9 +299,11 @@ public class ChatActivity extends BaseActivity {
     }
 
     private void confirm(int question, Runnable yes) {
-        new AlertDialog.Builder(this).setMessage(question)
+        AlertDialog dialog = new AlertDialog.Builder(this).setMessage(question)
                 .setPositiveButton(R.string.ok, (d, w) -> yes.run())
-                .setNegativeButton(R.string.cancel, null).show();
+                .setNegativeButton(R.string.cancel, null).create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void send() {
@@ -262,16 +314,20 @@ public class ChatActivity extends BaseActivity {
             requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 1);
             return;
         }
-        Sms.send(this, address, body);
-        input.setText("");
-        render();
+        if (Sms.send(this, address, body)) {
+            input.setText("");
+            render();
+        } else {
+            toast(R.string.send_failed_keep_text);
+            render();
+        }
     }
 
     private void scheduleDialog() {
         if (input.getText().toString().trim().isEmpty()) { input.requestFocus(); return; }
         if (!isDefault(this)) { askDefault(); return; }
         String[] items = {getString(R.string.tonight), getString(R.string.tomorrow), getString(R.string.pick_time)};
-        new AlertDialog.Builder(this).setTitle(R.string.schedule).setItems(items, (d, i) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.schedule).setItems(items, (d, i) -> {
             Calendar t = Calendar.getInstance();
             if (i == 2) { pickTime(t); return; }
             if (i == 1) t.add(Calendar.DATE, 1);
@@ -279,7 +335,9 @@ public class ChatActivity extends BaseActivity {
             t.set(Calendar.MINUTE, 0);
             t.set(Calendar.SECOND, 0);
             schedule(t.getTimeInMillis());
-        }).show();
+        }).create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void pickTime(Calendar t) {
@@ -336,12 +394,14 @@ public class ChatActivity extends BaseActivity {
     }
 
     private void confirmImageMms(Uri imageUri) {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.mms_confirm_title)
                 .setMessage(getString(R.string.mms_confirm_message, address))
                 .setPositiveButton(R.string.send_mms, (dialog, which) -> sendImageMms(imageUri))
                 .setNegativeButton(R.string.cancel, null)
-                .show();
+                .create();
+        dialog.show();
+        styleDialog(dialog);
     }
 
     private void sendImageMms(Uri imageUri) {
@@ -357,6 +417,8 @@ public class ChatActivity extends BaseActivity {
             Settings settings = new Settings();
             settings.setUseSystemSending(true);
             settings.setGroup(false);
+            settings.setSendLongAsMms(false);
+            settings.setSendLongAsMmsAfter(Integer.MAX_VALUE);
             Message message = new Message(input.getText().toString().trim(), address, image);
             Transaction transaction = new Transaction(this, settings);
             transaction.setExplicitBroadcastForSentMms(new Intent(this, PeykMmsSentReceiver.class));

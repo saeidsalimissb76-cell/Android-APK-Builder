@@ -27,9 +27,11 @@
     <string name="no_voice">No voice for this language is installed on the phone</string>
     <string name="no_mic">Voice typing is not available on this phone</string>
     <string name="sending">Sending…</string>
+    <string name="sent">Sent</string>
     <string name="failed">Not sent. Tap to retry</string>
+    <string name="send_failed_keep_text">Could not start sending; your message text was kept</string>
     <string name="overdue">A scheduled message was not sent (phone was off)</string>
-    <string name="mms">A multimedia message arrived. Peyk cannot show MMS content yet</string>
+    <string name="mms">MMS received; downloading content…</string>
     <string name="section_appearance">Appearance</string>
     <string name="section_notifications">Notifications</string>
     <string name="section_messaging">Messaging</string>
@@ -47,7 +49,7 @@
     <string name="delivery_reports_summary">Ask the mobile network for SMS delivery status; support varies by carrier</string>
     <string name="send_on_enter">Send with Enter</string>
     <string name="send_on_enter_summary">Use the keyboard send action instead of inserting a new line</string>
-    <string name="sms_settings_note">SMS and image MMS sending require Peyk to be the default SMS app and carrier MMS support. MMS receiving is not implemented.</string>
+    <string name="sms_settings_note">Text messages, including long ones, are sent as multipart SMS. MMS receiving depends on carrier support and APN settings.</string>
     <string name="new_message_notification">New message</string>
     <string name="persian">فارسی</string>
     <string name="english">English</string>
@@ -79,6 +81,6 @@
     <string name="app_permissions">App permissions</string>
     <string name="app_permissions_summary">Review SMS, contacts, and notification access in Android</string>
     <string name="section_about">About messaging support</string>
-    <string name="advanced_features_note">Group MMS, MMS receiving and history, RCS features (read receipts and typing indicators), spam protection, and scheduled MMS are not available in this build. Manage carrier-dependent options such as SIM and MMS access points in Android settings.</string>
+    <string name="advanced_features_note">Group and scheduled MMS, RCS features (read receipts and typing indicators), and spam protection are not available in this build. MMS receiving requires carrier support, mobile data, and a valid APN.</string>
     <string name="system_settings_unavailable">Android settings could not be opened</string>
 </resources>

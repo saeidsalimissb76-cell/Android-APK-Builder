@@ -27,9 +27,11 @@
     <string name="no_voice">صدای این زبان روی گوشی نصب نیست</string>
     <string name="no_mic">گفتار به متن روی این گوشی در دسترس نیست</string>
     <string name="sending">در حال ارسال…</string>
+    <string name="sent">ارسال‌شده</string>
     <string name="failed">ارسال نشد. برای تلاش دوباره لمس کنید</string>
+    <string name="send_failed_keep_text">ارسال شروع نشد؛ متن پیام پاک نشد</string>
     <string name="overdue">یک پیام زمان‌دار ارسال نشد (گوشی خاموش بود)</string>
-    <string name="mms">یک پیام چندرسانه‌ای رسید؛ پیک هنوز محتوای MMS را نمایش نمی‌دهد</string>
+    <string name="mms">پیام چندرسانه‌ای دریافت شد؛ در حال دریافت محتوا…</string>
     <string name="section_appearance">ظاهر و نمایش</string>
     <string name="section_notifications">اعلان‌ها</string>
     <string name="section_messaging">پیامک و گفتگو</string>
@@ -47,7 +49,7 @@
     <string name="delivery_reports_summary">درخواست وضعیت تحویل از شبکه؛ پشتیبانی اپراتور متفاوت است</string>
     <string name="send_on_enter">ارسال با کلید Enter</string>
     <string name="send_on_enter_summary">کلید ارسال صفحه‌کلید پیام را بفرستد، نه اینکه خط تازه بسازد</string>
-    <string name="sms_settings_note">ارسال SMS و MMS تصویری به پیش‌فرض بودن پیک و پشتیبانی MMS اپراتور نیاز دارد. دریافت MMS هنوز پیاده‌سازی نشده است.</string>
+    <string name="sms_settings_note">پیام متنی، حتی اگر طولانی باشد، به‌شکل SMS چندبخشی ارسال می‌شود. دریافت و نمایش MMS به APN و پشتیبانی اپراتور وابسته است.</string>
     <string name="new_message_notification">پیام جدید</string>
     <string name="persian">فارسی</string>
     <string name="english">English</string>
@@ -79,6 +81,6 @@
     <string name="app_permissions">مجوزهای برنامه</string>
     <string name="app_permissions_summary">بررسی دسترسی پیامک، مخاطبان و اعلان در اندروید</string>
     <string name="section_about">دربارهٔ پشتیبانی پیام‌رسانی</string>
-    <string name="advanced_features_note">MMS گروهی، دریافت و تاریخچهٔ MMS، قابلیت‌های RCS (گزارش خواندن و نشانگر تایپ)، محافظت از هرزنامه و MMS زمان‌دار در این نسخه موجود نیست. گزینه‌های وابسته به اپراتور مانند سیم‌کارت و APN را در تنظیمات اندروید مدیریت کنید.</string>
+    <string name="advanced_features_note">MMS گروهی و زمان‌دار، قابلیت‌های RCS (گزارش خواندن و نشانگر تایپ) و محافظت از هرزنامه در این نسخه موجود نیست. دریافت MMS به پشتیبانی اپراتور، دیتای موبایل و APN معتبر نیاز دارد.</string>
     <string name="system_settings_unavailable">بازکردن تنظیمات اندروید ممکن نشد</string>
 </resources>

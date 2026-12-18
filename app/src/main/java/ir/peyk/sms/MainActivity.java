@@ -38,6 +38,7 @@ public class MainActivity extends BaseActivity {
     private String query = "";
     private TextView banner;
     private EditText numberInput;
+    private boolean requestedSmsPermissions;
 
     private final BaseAdapter adapter = new BaseAdapter() {
         public int getCount() { return shown.size(); }
@@ -120,14 +121,10 @@ public class MainActivity extends BaseActivity {
         root.addView(Ui.button(this, getString(R.string.new_message), Ui.accent(this), Ui.onAccent(this), v -> newMessage()), fab);
         setContentView(root);
 
-        List<String> perms = new ArrayList<>();
-        perms.add(Manifest.permission.SEND_SMS);
-        perms.add(Manifest.permission.RECEIVE_SMS);
-        perms.add(Manifest.permission.READ_SMS);
-        perms.add(Manifest.permission.READ_CONTACTS);
-        if (android.os.Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS);
-        if (!isDefault(this)) askDefault();
-        else requestPermissions(perms.toArray(new String[0]), 2);
+        // Let the user activate the default-app role from the visible banner. Do not
+        // reopen the role chooser on every launch after it has been dismissed.
+        if (isDefault(this) && hasRequiredPermissions())
+            requestedSmsPermissions = true;
     }
 
     private LinearLayout.LayoutParams margins(int w, int h) {
@@ -138,10 +135,7 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
-        if (request == 1 && result == RESULT_OK) {
-            requestPermissions(new String[]{Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS,
-                    Manifest.permission.READ_CONTACTS}, 2);
-        } else if (request == 3 && result == RESULT_OK && data != null && numberInput != null) {
+        if (request == 3 && result == RESULT_OK && data != null && numberInput != null) {
             try (Cursor c = getContentResolver().query(data.getData(), new String[]{Phone.NUMBER}, null, null, null)) {
                 if (c != null && c.moveToFirst()) numberInput.setText(c.getString(0));
             }
@@ -150,9 +144,30 @@ public class MainActivity extends BaseActivity {
 
     @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { load(); }
 
+    private boolean hasRequiredPermissions() {
+        String[] required = {Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS,
+                Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS};
+        for (String permission : required) if (checkSelfPermission(permission) != 0) return false;
+        return android.os.Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == 0;
+    }
+
     @Override protected void onResume() {
         super.onResume();
-        banner.setVisibility(isDefault(this) ? View.GONE : View.VISIBLE);
+        boolean defaultNow = isDefault(this);
+        banner.setVisibility(defaultNow ? View.GONE : View.VISIBLE);
+        if (defaultNow && !requestedSmsPermissions) {
+            requestedSmsPermissions = true;
+            List<String> permissions = new ArrayList<>();
+            for (String permission : new String[]{Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS,
+                    Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS}) {
+                if (checkSelfPermission(permission) != 0) permissions.add(permission);
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0)
+                permissions.add(Manifest.permission.POST_NOTIFICATIONS);
+            if (!permissions.isEmpty()) requestPermissions(permissions.toArray(new String[0]), 2);
+        }
         getContentResolver().registerContentObserver(Uri.parse("content://mms-sms/"), true, observer);
         load();
     }
@@ -201,6 +216,9 @@ public class MainActivity extends BaseActivity {
     private void newMessage() {
         numberInput = new EditText(this);
         numberInput.setHint(R.string.number);
+        numberInput.setTextColor(Ui.ink(this));
+        numberInput.setHintTextColor(Ui.muted(this));
+        numberInput.setSingleLine(true);
         numberInput.setInputType(InputType.TYPE_CLASS_PHONE);
         AlertDialog d = new AlertDialog.Builder(this)
                 .setTitle(R.string.new_message)
@@ -213,6 +231,7 @@ public class MainActivity extends BaseActivity {
                 .setNeutralButton(R.string.contacts, null)
                 .create();
         d.show();
+        styleDialog(d);
         d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(
                 v -> startActivityForResult(new Intent(Intent.ACTION_PICK, Phone.CONTENT_URI), 3));
     }
