@@ -397,7 +397,7 @@ public class ChatActivity extends BaseActivity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.mms_confirm_title)
                 .setMessage(getString(R.string.mms_confirm_message, address))
-                .setPositiveButton(R.string.send_mms, (dialog, which) -> sendImageMms(imageUri))
+                .setPositiveButton(R.string.send_mms, (confirmation, which) -> sendImageMms(imageUri))
                 .setNegativeButton(R.string.cancel, null)
                 .create();
         dialog.show();

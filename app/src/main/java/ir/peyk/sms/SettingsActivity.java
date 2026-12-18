@@ -143,9 +143,9 @@ public class SettingsActivity extends BaseActivity {
     private void chooseLanguage() {
         String[] options = {getString(R.string.persian), getString(R.string.english)};
         int selected = "en".equals(Ui.lang(this)) ? 1 : 0;
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.language).setSingleChoiceItems(options, selected, (choiceDialog, which) -> {
             prefs.edit().putString("lang", which == 0 ? "fa" : "en").apply();
-            dialog.dismiss();
+            choiceDialog.dismiss();
             recreate();
         }).setNegativeButton(R.string.cancel, null).create();
         dialog.show();
@@ -156,9 +156,9 @@ public class SettingsActivity extends BaseActivity {
         String mode = prefs.getString("theme_mode", prefs.getBoolean("dark", false) ? "dark" : "system");
         String[] options = {getString(R.string.theme_system), getString(R.string.light), getString(R.string.dark)};
         int selected = "light".equals(mode) ? 1 : "dark".equals(mode) ? 2 : 0;
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.theme).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.theme).setSingleChoiceItems(options, selected, (choiceDialog, which) -> {
             prefs.edit().putString("theme_mode", which == 1 ? "light" : which == 2 ? "dark" : "system").apply();
-            dialog.dismiss();
+            choiceDialog.dismiss();
             recreate();
         }).setNegativeButton(R.string.cancel, null).create();
         dialog.show();
@@ -169,10 +169,10 @@ public class SettingsActivity extends BaseActivity {
         String[] options = {getString(R.string.small), getString(R.string.medium), getString(R.string.large)};
         float current = prefs.getFloat("font_scale", 1.0f);
         int selected = current < 0.96f ? 0 : current > 1.04f ? 2 : 1;
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.font_size).setSingleChoiceItems(options, selected, (dialog, which) -> {
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(R.string.font_size).setSingleChoiceItems(options, selected, (choiceDialog, which) -> {
             float scale = which == 0 ? 0.9f : which == 2 ? 1.15f : 1.0f;
             prefs.edit().putFloat("font_scale", scale).apply();
-            dialog.dismiss();
+            choiceDialog.dismiss();
             recreate();
         }).setNegativeButton(R.string.cancel, null).create();
         dialog.show();
